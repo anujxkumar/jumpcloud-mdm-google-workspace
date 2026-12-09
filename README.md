@@ -3,6 +3,18 @@
 > **Use this when:** a cloud-only SMB (no on-prem AD, mail on Google Workspace) needs device management and baseline security on mixed Windows and Mac.
 > **Platforms:** JumpCloud (Platform Essentials tier or higher), Google Workspace, Windows 10/11 Pro+, macOS  ·  **Effort:** ~48 h across 5 milestones (≈80–90 devices)  ·  **Risk:** Medium
 
+## Contents
+- [Repository contents](#repository-contents)
+- [1. Overview & scope](#1-overview--scope)
+- [2. Review / discovery](#2-review--discovery)
+- [3. Planning](#3-planning)
+- [4. Deployment / configuration](#4-deployment--configuration)
+- [5. Validation & testing](#5-validation--testing)
+- [6. Rollback](#6-rollback)
+- [7. Findings & exceptions](#7-findings--exceptions)
+- [8. Lessons learned](#8-lessons-learned)
+- [9. Close-out](#9-close-out)
+- [References](#references)
 
 ## Repository contents
 | Path | What it is |
@@ -18,13 +30,12 @@
 | [`scripts/macos/check-jc-endpoint.sh`](scripts/macos/check-jc-endpoint.sh) | On a Mac: agent, MDM enrollment, FileVault, firewall, Gatekeeper |
 | [`templates/status-report.md`](templates/status-report.md) | Weekly status report: completed / pending / blockers |
 
-
 ---
 
 ## 1. Overview & scope
 | In scope | Out of scope (as delivered) |
 |---|---|
-| Google Workspace → JumpCloud user/group sync, Windows + Mac MDM enrollment, baseline security policies, POC → full rollout, admin training, handover | SSO, LDAP, RADIUS, JumpCloud MFA, replacing the existing RMM |
+| Google Workspace → JumpCloud user/group sync, Windows + Mac MDM enrollment, baseline security policies, POC → full rollout, admin training, close-out | SSO, LDAP, RADIUS, JumpCloud MFA, replacing the existing RMM |
 
 ---
 
@@ -51,7 +62,7 @@ Compare only the tiers the client can actually buy (check the current offering, 
 | 2 | Tenant setup + Google sync + groups | 8 |
 | 3 | Windows POC: enrollment + policies | 12 |
 | 4 | macOS POC: APNs + enrollment + policies | 12 |
-| 5 | Rollout support, training, handover | 10 |
+| 5 | Rollout support, training, close-out | 10 |
 
 ### Prerequisites
 JumpCloud admin, Google Workspace super admin, an **Apple ID for the APNs certificate** (a company-owned account, not personal), license purchased **before the trial ends**.
@@ -67,19 +78,39 @@ JumpCloud admin, Google Workspace super admin, an **Apple ID for the APNs certif
    `https://www.googleapis.com/auth/admin.directory.user.readonly`, `…/admin.directory.group.readonly`, `…/admin.directory.group.member.readonly`
 4. Import users; map Google groups to JumpCloud groups.
 
+Every Google Admin and JumpCloud screen for this phase: [`docs/google-workspace-sync-step-by-step.md`](docs/google-workspace-sync-step-by-step.md).
+
 ### Phase 2 — Windows
 1. Create a device group `Windows-POC`.
 2. Install the agent; confirm **MDM Status: Enrolled** (Devices → device → details). **OMA-URI policies apply only to MDM-enrolled devices, not agent-only ones.**
 3. Built-in policies: screen lock, BitLocker, firewall, Windows Update, app restrictions.
 4. Password policy via a **Custom OMA-URI** policy, see [`windows-oma-uri-password-policy.csv`](policies/windows-oma-uri-password-policy.csv).
+5. Check a POC PC locally (run as administrator): agent service, MDM enrollment, applied DeviceLock values, BitLocker:
+   ```powershell
+   .\scripts\windows\Test-JcEndpoint.ps1
+   ```
+
+Agent install, enrollment check and OMA-URI troubleshooting in detail: [`docs/windows-enrollment-guide.md`](docs/windows-enrollment-guide.md).
 
 ### Phase 3 — macOS
 1. Generate the **APNs certificate** (JumpCloud CSR → Apple Push Certificates Portal → upload). Record the Apple ID and the renewal date (yearly).
 2. Enroll the POC Macs (ADE via ABM if available; otherwise a user-approved enrollment profile).
 3. Apply the [`macos-baseline.md`](docs/macos-baseline.md) policies.
+4. Check a POC Mac locally: agent, MDM enrollment, FileVault, firewall, Gatekeeper:
+   ```bash
+   sudo bash ./scripts/macos/check-jc-endpoint.sh
+   ```
+
+APNs, ADE vs user-approved enrollment and the FileVault escrow check in detail: [`docs/macos-enrollment-guide.md`](docs/macos-enrollment-guide.md).
 
 ### Phase 4 — Rollout
-The client's IT enrolls the remaining devices in waves using the enrollment guide; policies are bound by group.
+The client's IT enrolls the remaining devices in waves using the enrollment guides; policies are bound by group. Track progress weekly with the device report and [`templates/status-report.md`](templates/status-report.md):
+```powershell
+Install-Module JumpCloud -Scope CurrentUser
+Connect-JCOnline -JumpCloudApiKey (Read-Host 'API key' -AsSecureString | ConvertFrom-SecureString -AsPlainText)
+# OS, agent version, last contact, disk encryption, stale devices
+.\scripts\Get-JcDeviceReport.ps1 -StaleDays 14 | Export-Csv jc-devices.csv -NoTypeInformation
+```
 
 ---
 
@@ -119,5 +150,28 @@ Unbind the policy from the group (settings stop enforcing; some, such as BitLock
 4. Don't burn hours on macOS VMs. Get a real Mac or a cloud Mac on day one.
 5. Use a company Apple ID for APNs and record the renewal date. An expired APNs certificate breaks every Mac.
 
-## 9. Handover
-Runbook, enrollment guide (Windows / Mac), policy inventory, APNs record, admin training session, status summary (completed / pending / blockers).
+## 9. Close-out
+- [ ] Runbook and enrollment guides (Windows / Mac) given to the client's IT
+- [ ] Policy inventory exported (policy name, bound group, settings)
+- [ ] APNs record: Apple ID, certificate UID, renewal date in the shared calendar
+- [ ] Admin training session delivered
+- [ ] Final status report: completed / pending / blockers ([`templates/status-report.md`](templates/status-report.md))
+
+---
+
+## References
+**JumpCloud**
+- [Google Workspace integration overview](https://jumpcloud.com/support/google-workspace-integration-overview) · [Use the integration](https://jumpcloud.com/support/google-workspace-sync) · [Configure attribute sync](https://jumpcloud.com/support/sync-user-attributes-with-google-workspace)
+- [Create a device-level custom Windows MDM (OMA-URI) policy](https://jumpcloud.com/support/create-custom-windows-mdm-policy)
+- [Get started: Apple MDM](https://jumpcloud.com/support/get-started-mdm) · [Set up Apple MDM (APNs)](https://jumpcloud.com/support/set-up-apple-mdm) · [Configure Automated Device Enrollment](https://jumpcloud.com/support/configure-ade)
+- [Troubleshoot: MDM certificate renewal](https://jumpcloud.com/support/troubleshoot-mdm-certificate-renewal)
+- [JumpCloud PowerShell module](https://github.com/TheJumpCloud/support)
+
+**Apple**
+- [Apple Push Certificates Portal](https://identity.apple.com/pushcert)
+
+**Microsoft Learn (Windows CSPs used by the OMA-URI rows)**
+- [Policy CSP: DeviceLock](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-devicelock)
+- [BitLocker CSP](https://learn.microsoft.com/windows/client-management/mdm/bitlocker-csp)
+- [Policy configuration service provider](https://learn.microsoft.com/windows/client-management/mdm/policy-configuration-service-provider)
+- [OMA DM protocol support (status codes such as 500)](https://learn.microsoft.com/windows/client-management/oma-dm-protocol-support)
