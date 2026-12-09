@@ -32,4 +32,4 @@ JumpCloud → the Google integration → **Users / Groups** tabs
 ## 6. Check
 - Create a test user in Google in a synced group → appears in JumpCloud after the next sync.
 - Suspend that user in Google → state changes in JumpCloud as configured (suspend vs leave).
-- Record in the handover: sync interval, the groups synced, who to call when DWD is revoked.
+- Record in the close-out documentation: sync interval, the groups synced, who to call when DWD is revoked.
