@@ -3,6 +3,13 @@
 > **Use this when:** a cloud-only SMB (no on-prem AD, mail on Google Workspace) needs device management and baseline security on mixed Windows and Mac.
 > **Platforms:** JumpCloud (Platform Essentials tier or higher), Google Workspace, Windows 10/11 Pro+, macOS  ·  **Effort:** ~48 h across 5 milestones (≈80–90 devices)  ·  **Risk:** Medium
 
+> [!NOTE]
+> **In plain words:** A small company with no servers, using Google Workspace for email, still needs to keep its Windows PCs and Macs secure. JumpCloud manages both from one web console. This guide rolls it out: users synced from Google, devices enrolled, and basic security settings switched on.
+>
+> **Who it helps:** Cloud-only small businesses with a mix of Windows and Mac.  
+> **What you end up with:** Every device managed and secured from one place.  
+> **Real-world size:** About 48 hours across 5 milestones, for roughly 80–90 devices.
+
 **At a glance**
 
 ```mermaid
