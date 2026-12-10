@@ -3,6 +3,16 @@
 > **Use this when:** a cloud-only SMB (no on-prem AD, mail on Google Workspace) needs device management and baseline security on mixed Windows and Mac.
 > **Platforms:** JumpCloud (Platform Essentials tier or higher), Google Workspace, Windows 10/11 Pro+, macOS  ·  **Effort:** ~48 h across 5 milestones (≈80–90 devices)  ·  **Risk:** Medium
 
+**At a glance**
+
+```mermaid
+flowchart LR
+  GW["Google Workspace<br/>identities"] --> JC["JumpCloud<br/>directory + MDM"]
+  JC --> W["Windows PCs"]
+  JC --> M["Macs"]
+  JC -.-> P["Policies: disk encryption,<br/>updates, screen lock"]
+```
+
 ## Contents
 - [Repository contents](#repository-contents)
 - [1. Overview & scope](#1-overview--scope)
