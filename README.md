@@ -176,6 +176,15 @@ Unbind the policy from the group (settings stop enforcing; some, such as BitLock
 
 ---
 
+## Symptoms and error messages this guide helps with
+
+If you searched for one of these, you're in the right place:
+
+- **Roll out JumpCloud MDM for a Google Workspace organisation**: End-to-end rollout plan.
+- **JumpCloud agent fails to install on Windows or macOS**: Install methods and checks.
+- **Sync Google Workspace users to JumpCloud**: Directory integration.
+- **macOS MDM enrollment profile not installing**: Enrollment steps.
+
 ## References
 **JumpCloud**
 - [Google Workspace integration overview](https://jumpcloud.com/support/google-workspace-integration-overview) · [Use the integration](https://jumpcloud.com/support/google-workspace-sync) · [Configure attribute sync](https://jumpcloud.com/support/sync-user-attributes-with-google-workspace)
